@@ -804,6 +804,11 @@ AC.drover = Object.assign({}, AC.heron, { id: 'drover', name: 'Drover 700', cls:
 AC.sterling = Object.assign({}, AC.regent, { id: 'sterling', name: 'Sterling 90', cls: 'Long twin turboprop', price: 640000, license: 'private', blurb: 'Stretched twin turboprop cabin. Ten guests, two engines, 250 knots and a long reach.',
   empty: 3700, fuelCap: 1300, payloadMax: 1700, S: 28.0, span: 17.0, P: 1000e3, Tstat: 22000, ffMax: 0.15, ffIdle: 0.028, Ix: 13000, Iy: 24000, Vref: 48, vr: 92, vref: 100, vy: 118, cruise: 255, minRw: 1000, climbAlt: 28000,
   wheels: [[3.2, -1.6, 0, true], [-0.9, -1.6, -1.7], [-0.9, -1.6, 1.7]], nose: 3.9, tail: 8.2 });
+AC.vista = Object.assign({}, AC.wren, { id: 'vista', name: 'Vista SR', cls: 'Fast composite single', price: 56000, license: 'private', blurb: 'Slippery composite four-seater. Fast, efficient and a joy cross-country.',
+  empty: 830, fuelCap: 150, payloadMax: 340, S: 13.5, span: 11.7, CL0: 0.3, CLa: 4.7, dCLflap: 0.15, CD0: 0.0245, k: 0.052, P: 230e3, Tstat: 3700, ffMax: 0.0175, ffIdle: 0.0025, Ix: 1250, Iy: 1700, Vref: 41, vr: 63, vref: 78, vy: 96, cruise: 165, minRw: 600, climbAlt: 17500, takeoffFlaps: 1, landFlaps: 3 });
+AC.cheyenne = Object.assign({}, AC.regent, { id: 'cheyenne', name: 'Cheyenne 400', cls: 'Light twin turboprop', price: 330000, license: 'private', blurb: 'Small twin turboprop. Seven seats, quick climb and a lot of speed for the money.',
+  empty: 2650, fuelCap: 750, payloadMax: 1100, S: 20.0, span: 14.5, P: 760e3, Tstat: 16000, ffMax: 0.1, ffIdle: 0.02, Ix: 7000, Iy: 11000, Vref: 46, vr: 85, vref: 94, vy: 112, cruise: 235, minRw: 850, climbAlt: 28000,
+  wheels: [[2.6, -1.5, 0, true], [-0.7, -1.5, -1.6], [-0.7, -1.5, 1.6]], nose: 3.5, tail: 7.2 });
 AC.sovereign = Object.assign({}, AC.kestrel, { id: 'sovereign', name: 'Sovereign X', cls: 'Super-midsize jet', price: 1800000, license: 'jet', blurb: 'Fast and long-legged. Crosses the whole region before the coffee cools.',
   empty: 8600, fuelCap: 5000, payloadMax: 2200, S: 47, span: 19.4, Tmax: 46000, vT: 1200, ffMax: 0.55, ffIdle: 0.08, Ix: 40000, Iy: 90000, Vref: 66, vr: 120, vref: 125, vy: 180, cruise: 440, minRw: 1500, climbAlt: 41000 });
 AC.atlas = Object.assign({}, AC.heron, { id: 'atlas', name: 'Atlas 70', cls: 'Regional airliner', price: 6500000, license: 'jet', blurb: 'Seventy-seat regional turboprop. The biggest payload in the game.',
@@ -2009,6 +2014,8 @@ PLANE_SPEC.atlas = scaleSpec(PLANE_SPEC.atlas, { r: 1.45, l: 2.3, w: 1.72, h: 1.
 PLANE_SPEC.gooney.wing.y = -0.75;
 PLANE_SPEC.drover = scaleSpec(PLANE_SPEC.heron, { r: 1.0, l: 1.08, w: 1.0, over: { body: 0xf1f1ee, acc: 0xb5541c, acc2: 0x2c1b10, nwin: 6 } });
 PLANE_SPEC.sterling = scaleSpec(PLANE_SPEC.regent, { r: 1.0, l: 1.3, w: 1.04, over: { body: 0xe8ebee, acc: 0x23396b, acc2: 0x101a33, nwin: 10, wsp: 0.6 } });
+PLANE_SPEC.vista = scaleSpec(PLANE_SPEC.meridian, { r: 0.97, l: 0.98, w: 0.96, over: { body: 0xdfe6ee, acc: 0x2c7bb6, acc2: 0x0f1d33 } });
+PLANE_SPEC.cheyenne = scaleSpec(PLANE_SPEC.regent, { r: 0.86, l: 0.86, w: 0.9, over: { body: 0xece8e0, acc: 0x7b2d12, acc2: 0x2b150b, nwin: 6, wsp: 0.6 } });
 PLANE_SPEC.hauler = scaleSpec(PLANE_SPEC.skylark, { r: 1.06, l: 1.1, w: 1.02, over: { body: 0xe9edf0, acc: 0x1f5c8a, acc2: 0x16222e } });
 PLANE_SPEC.beacon = scaleSpec(PLANE_SPEC.meridian, { r: 1.0, l: 1.03, w: 1.02, over: { body: 0xf3f1ea, acc: 0x6b4a2b, acc2: 0x2a2a2e } });
 PLANE_SPEC.seminole = scaleSpec(PLANE_SPEC.voyager, { r: 0.9, l: 0.92, w: 0.96, over: { body: 0xf0f3f5, acc: 0x1f6b4d, acc2: 0x20262b, twin: { x: 2.0, r: 0.32, n: 2, pr: 0.9, blades: 2, tp: false, len: 2.4 } } });
@@ -2733,7 +2740,16 @@ function careerPlus(o) {
   if (SV.streak.last !== d.d) { SV.streak.n = SV.streak.last === ys ? SV.streak.n + 1 : 1; SV.streak.last = d.d; if (SV.streak.n > 1) { const sb = 60 * Math.min(SV.streak.n, 7); SV.money += sb; h += `<div class="award">${SV.streak.n}-day streak. Bonus ${money(sb)}</div>`; } }
   return h;
 }
-function postFlight(o) { return postFlight0(o) + careerPost(o) + careerPlus(o); }
+function postFlight(o) {
+  let h = postFlight0(o) + careerPost(o) + careerPlus(o);
+  try {
+    const c = G.c;
+    if (c && c.chain && !o.crash && o.landed && !G.autoLand) { SV.chain = { at: c.chain.at, job: c.chain.job }; h += '<div class="award">Leg 1 done. Refuel here. The second leg to ' + c.chain.job.to + ' is waiting in your job list for +50%.</div>'; }
+    else if (c && c.leg2) SV.chain = null;
+    else if (c && SV.chain && !o.crash) SV.chain = null;
+  } catch (e) { }
+  return h;
+}
 const FFM = { v: null, R: [] };
 function ffItems() {
   const o = AIRPORTS.map(a => ({ k: 'a', id: a.id, n: a.id, x: a.x, z: a.z, sub: a.city || a.name }));
@@ -3609,12 +3625,36 @@ const DESC = {
 const TYPE_W = [['pax', 22], ['cargo', 20], ['mail', 8], ['express', 8], ['medevac', 6], ['art', 6], ['group', 8], ['charter', 4], ['ifr', 6], ['ferry', 5], ['survey', 4], ['route', 9]];
 const DIST = { pax: [25, 200], cargo: [25, 200], mail: [30, 150], express: [25, 130], medevac: [15, 90], art: [30, 180], group: [20, 130], charter: [60, 210], ifr: [30, 170], ferry: [20, 95] };
 for (const k in DIST) DIST[k] = [DIST[k][0], Math.round(DIST[k][1] * 1.6)];
+const jobMult = c => { const A = AC[c.ac], sp = A ? Math.max(90, A.cruise) : 110; const tm = (c.type === 'tour' || c.type === 'banner') ? 1.0 : 1.7; return tm * Math.pow(sp / 110, 0.55) * (A && A.price < 100000 ? 1.4 : 1); };
+function fuelStopJobs(sv, base) {
+  const from = apOf(sv.at), res = [], own = Object.values(AC).filter(A => sv.owned.includes(A.id) && (A.license === 'student' || hasLic(sv, A.license)) && !coBusy(A.id) && A.payloadMax >= 150);
+  const tmpl = base.find(c => c.type === 'pax') || base.find(c => c.type === 'cargo'); if (!tmpl) return res;
+  const rng = mulberry((sv.seed * 7919) ^ hsh(sv.at) ^ (sv.flights * 31) ^ (Math.floor(Date.now() / 600000) * 17));
+  for (const A of own.sort(() => rng() - 0.5).slice(0, 3)) {
+    const burn = A.ffMax * 0.72, legM = 0.88 * (A.fuelCap - burn * 1500 - 6) / (burn * 1.25) * A.cruise * KT, ok = AIRPORTS.filter(o => o !== from && apLen(o) >= A.minRw);
+    const dests = ok.filter(o => { const d = dist2(from, o); return d > Math.max(legM * 0.5, 150 * 1852) && d < legM * 1.9; }).sort((a, b) => dist2(from, b) - dist2(from, a)).slice(0, 6); if (!dests.length) continue;
+    const to = dests[Math.floor(rng() * dests.length)], dd = dist2(from, to);
+    const stops = ok.filter(s => s !== to && dist2(from, s) < legM && dist2(s, to) < legM && dist2(from, s) + dist2(s, to) < dd * 1.25).sort((a, b) => Math.abs(dist2(from, a) - dd / 2) - Math.abs(dist2(from, b) - dd / 2));
+    const st = stops[0]; if (!st) continue;
+    const rate = RATE[A.id] || 20, pf = 0.7, payload = Math.round(Math.min(A.payloadMax * pf, 900) / 5) * 5, pay1 = k => Math.round(((100 + 6 * rate) + (k / 1852) * rate) * (0.55 + 0.45 * pf) / 5) * 5;
+    const d1 = dist2(from, st), d2 = dist2(st, to), tag = 'LH' + sv.flights + '_' + A.id;
+    const mk = (f, t, d, pay, id, sub) => Object.assign({}, tmpl, { id, type: 'pax', label: 'Long haul', sub, from: f.id, to: t.id, ac: A.id, payload, km: d / 1000, pay, fuel: fuelFor(A, d), wps: null, alt: null, rn: 0, twist: null, scenic: false, limitMin: 0, wx: 'vfr', req: A.license, acReq: A.license, tooShort: false, cat: 'Routes', desc: 'Long trip with a fuel stop. Land at ' + st.id + ', then the second leg waits for you there with a bonus.' });
+    const j1 = mk(from, st, d1, pay1(d1), tag + 'a', 'Long haul · leg 1 of 2 · stop ' + st.id), j2 = mk(st, to, d2, Math.round(pay1(d2) * 1.5 * jobMult({ ac: A.id }) / 5) * 5, tag + 'b', 'Long haul · leg 2 of 2 to ' + to.id + ' · +50% bonus'); j2._pm = 1; j2.leg2 = true;
+    j1.chain = { job: j2, at: st.id }; res.push(j1);
+  }
+  return res;
+}
 function genJobsAll(sv) {
-  const out = genJobsAll0(sv);
+  let out = genJobsAll0(sv);
+  try { const b = genJobsAll0(Object.assign({}, sv, { seed: (sv.seed || 1) + 977 })); for (const c of b) { if (c.finale || c.type === 'lesson' || c.type === 'tour' || c.type === 'banner') continue; c.id = 'b_' + c.id; out.push(c); } } catch (e) { console.warn('more jobs', e); }
+  try { for (const c of fuelStopJobs(sv, out)) out.push(c); } catch (e) { console.warn('long haul', e); }
+  try { if (SV.chain && SV.chain.at === sv.at && SV.chain.job) out.unshift(SV.chain.job); } catch (e) { }
+  const fr = apOf(sv.at), frl = apLen(fr), frc = apCls(fr);
+  out = out.filter(c => { if (!c || c.finale || c.type === 'lesson' || c.type === 'check') return true; const A = AC[c.ac]; if (!A) return true; if (frl < A.minRw * 0.9) return false; if (frc === 'STRIP' && A.minRw > 1100) return false; return true; });
   for (const c of out) {
     if (!c || c._pm || !c.pay || c.finale || c.type === 'lesson' || c.type === 'check') continue; const tm = (c.type === 'tour' || c.type === 'banner') ? 1.0 : 1.7;
     const A = AC[c.ac], sp = A ? Math.max(90, A.cruise) : 110;
-    c.pay = Math.round(c.pay * tm * Math.pow(sp / 110, 0.55) / 5) * 5; c._pm = 1;
+    c.pay = Math.round(c.pay * tm * Math.pow(sp / 110, 0.55) * (A && A.price < 100000 ? 1.4 : 1) / 5) * 5; c._pm = 1;
   }
   return out;
 }
@@ -3857,7 +3897,10 @@ function acCard(A, shop) {
     <div class="btns">${w > 1 ? `<button data-act="svc" data-id="${A.id}" ${SV.money >= svcCost(A.id) ? '' : 'disabled'}>Service ${money(svcCost(A.id))}</button>` : ''}${A.price ? `<button data-act="sell" data-id="${A.id}" ${only || b ? 'disabled' : ''}>Sell ${money(sell)}</button>` : ''}</div>`}</div>`;
 }
 function hangarHTML() { const own = Object.values(AC).filter(A => SV.owned.includes(A.id)); return own.map(A => acCard(A, false)).join('') + badgesHTML(); }
-function shopHTML() { const sale = Object.values(AC).filter(A => !SV.owned.includes(A.id)).sort((a, b) => a.price - b.price); return (sale.map(A => acCard(A, true)).join('') || '<p class="lead">You own every aircraft. Nothing left to buy.</p>'); }
+function shopAvail(A) { const ap = apOf(SV.at), L = apLen(ap), c = apCls(ap); if (L < A.minRw * 0.9) return false; if (c === 'STRIP') return A.price <= 70000; if (c === 'REGIONAL') return A.license !== 'jet' && A.price <= 700000; return true; }
+function shopHTML() { const ap0 = apOf(SV.at), all0 = Object.values(AC).filter(A => !SV.owned.includes(A.id)), sale = all0.filter(shopAvail).sort((a, b) => a.price - b.price), hid = all0.length - sale.length;
+  const note = `<p class="lead">Planes for sale at ${ap0.id}${hid ? `. ${hid} more are sold at bigger airports.` : '.'}</p>`;
+  if (hid >= 0) return note + (sale.map(A => acCard(A, true)).join('') || '<p class="lead">Nothing left to buy here.</p>'); return (sale.map(A => acCard(A, true)).join('') || '<p class="lead">You own every aircraft. Nothing left to buy.</p>'); }
 function settingsHTML() {
   const tg = (k, t, d) => `<label class="tg"><input type="checkbox" data-act="set" data-k="${k}" ${SS(k) ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`, sg = (k, t, o) => `<div class="seg"><span>${t}</span>${o.map(x => `<button class="${SS(k) === x[0] ? 'on' : ''}" data-act="setv" data-k="${k}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   const dt = (t, body, open) => `<details class="dt" ${open ? 'open' : ''}><summary>${t}</summary><div>${body}</div></details>`;
@@ -4205,7 +4248,7 @@ function updateApPanel() {
 }
 /* ---- Help page ---- */
 function helpHTML() {
-  const dt = (t, body, open) => `<details class="dt" ${open ? 'open' : ''}><summary>${t}</summary><div class="hlp">${body}</div></details>`, ids = ['sparrow', 'cub', 'wren', 'skylark', 'husky', 'hauler', 'falcon', 'beacon', 'seminole', 'marlin', 'drover', 'sterling', 'meridian', 'voyager', 'gooney', 'heron', 'regent', 'kestrel', 'swift', 'sovereign', 'atlas'].filter(i => AC[i]);
+  const dt = (t, body, open) => `<details class="dt" ${open ? 'open' : ''}><summary>${t}</summary><div class="hlp">${body}</div></details>`, ids = ['sparrow', 'cub', 'wren', 'skylark', 'husky', 'hauler', 'falcon', 'beacon', 'seminole', 'marlin', 'vista', 'drover', 'cheyenne', 'sterling', 'meridian', 'voyager', 'gooney', 'heron', 'regent', 'kestrel', 'swift', 'sovereign', 'atlas'].filter(i => AC[i]);
   const feat = c => c.t === 0 ? 'Heading hold and altitude hold only. No speed hold, no V/S, no nav, no approach.' : c.t === 1 ? 'Heading, altitude, V/S, speed hold, direct-to and VOR tracking. APR only once you are lined up on final.' : c.t === 2 ? 'Everything above, and APR can be armed any time. You set gear, flaps and lights when it tells you.' : c.t === 3 ? 'APR arms any time and also lowers flaps, gear and lights for you.' : c.t === 4 ? 'Same as the turboprops with a lower decision height and a faster descent.' : 'APR arms any time and flies the whole approach, flares, lands, brakes and steers on the runway.';
   const rows = ids.map(i => { const A = AC[i], c = apCap(A); return `<tr><td><b>${A.name}</b><br><small>${A.cls}</small></td><td>${c.name}<br><small>${c.apr === 'none' ? 'No APR' : c.land ? 'Autoland' : c.apr === 'final' ? 'APR on final, to ' + c.dh + ' ft' : 'APR any time, to ' + c.dh + ' ft'}</small></td><td>${feat(c)}</td></tr>`; }).join('');
   return `<style>.hlp p{margin:6px 0;font-size:13px;line-height:1.5;color:#c9d4e6}.hlp h4{margin:10px 0 2px;font:700 13px var(--mono);color:var(--amber)}.hlp table{width:100%;border-collapse:collapse;font-size:12px}.hlp td,.hlp th{border-bottom:1px solid #1f2a40;padding:6px 4px;text-align:left;vertical-align:top}.hlp small{color:#8fa3c0}.hlp ul{margin:4px 0 4px 16px;padding:0;font-size:13px;line-height:1.5;color:#c9d4e6}</style>`
@@ -4251,12 +4294,21 @@ Object.assign(APTIER, { sparrow: 0, husky: 1, swift: 4, gooney: 2, hauler: 1, be
 Object.assign(HANDLING, { hauler: { dih: 1.0, wc: 1.1, rd: 4.2, nlim: 3.8 }, beacon: { dih: 0.6, wc: 0.9, rd: 4.8, nlim: 3.8 }, seminole: { dih: 0.8, wc: 1.0, rd: 4.0, nlim: 3.8, vmc: 0.8 }, marlin: { dih: 0.6, wc: 0.9, rd: 4.6, nlim: 3.8, vmc: 0.85 } });
 for (const k of ['hauler', 'beacon', 'seminole', 'marlin']) Object.assign(AC[k], HANDLING[k]);
 AC.hauler.light = true; AC.seminole.light = true; AC.beacon.light = true;
-TWINS.push('seminole', 'marlin', 'sterling');
+TWINS.push('seminole', 'marlin', 'sterling', 'cheyenne');
+Object.assign(APTIER, { vista: 2, cheyenne: 3 });
+Object.assign(HANDLING, { vista: { dih: 0.7, wc: 0.9, rd: 4.8, nlim: 3.8 }, cheyenne: { dih: 0.8, wc: 1.2, rd: 4.0, nlim: 3.5, vmc: 0.8 } });
+for (const k of ['vista', 'cheyenne']) Object.assign(AC[k], HANDLING[k]);
+AC.vista.light = true;
+Object.assign(FUELP, { vista: 2.0, cheyenne: 1.0 }); Object.assign(MAINT, { vista: 58, cheyenne: 170 });
+Object.assign(RATE, { vista: 38, cheyenne: 58 }); Object.assign(REACHF, { vista: 0.75, cheyenne: 0.9 });
 Object.assign(APTIER, { drover: 3, sterling: 3 });
 Object.assign(HANDLING, { drover: { dih: 0.8, wc: 1.1, rd: 4.2, nlim: 3.6 }, sterling: { dih: 0.8, wc: 1.2, rd: 3.8, nlim: 3.5, vmc: 0.8 } });
 for (const k of ['drover', 'sterling']) Object.assign(AC[k], HANDLING[k]);
 Object.assign(FUELP, { drover: 1.0, sterling: 0.9 }); Object.assign(MAINT, { drover: 150, sterling: 230 });
-Object.assign(RATE, { drover: 50, sterling: 62 }); for (const k in REACHF) REACHF[k] = Math.min(1.6, REACHF[k] * 1.4); Object.assign(REACHF, { drover: 0.82, sterling: 0.9 });
+Object.assign(RATE, { drover: 50, sterling: 62 }); for (const k in REACHF) REACHF[k] = Math.min(1.6, REACHF[k] * 1.4);
+const PCUT = { hauler: 44000, beacon: 88000, seminole: 62000, marlin: 135000, drover: 185000, sterling: 440000, husky: 27000, falcon: 21000, meridian: 34000, voyager: 56000, skylark: 7500, cub: 12500 };
+for (const k in PCUT) if (AC[k]) AC[k].price = PCUT[k];
+ Object.assign(REACHF, { drover: 0.82, sterling: 0.9 });
 Object.assign(FUELP, { hauler: 2.0, beacon: 2.0, seminole: 2.0, marlin: 2.0 }); Object.assign(MAINT, { hauler: 46, beacon: 72, seminole: 88, marlin: 125 });
 Object.assign(RATE, { hauler: 30, beacon: 46, seminole: 50, marlin: 68 }); Object.assign(REACHF, { hauler: 0.55, beacon: 0.7, seminole: 0.6, marlin: 0.78 });
 if (AC.meridian) AC.meridian.turbo = true;

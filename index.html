@@ -1064,10 +1064,10 @@ function drawExam(licId, seed) {
 
 /* ---------- save data ---------- */
 function newSave() {
-  return { money: 1500, owned: ['wren'], lic: ['student'], exams: {}, minutes: 0, landings: 0, lessons: 0, scores: [], at: RG.start, region: RG.id,
+  return { money: 12000, owned: ['wren'], lic: ['student'], exams: {}, minutes: 0, landings: 0, lessons: 0, scores: [], at: RG.start, region: RG.id,
     settings: { stab: true, guide: true, hints: true, invert: false, pixel: true, tod: 'dusk' }, flights: 0, seed: 7 };
 }
-const hasLic = (sv, id) => sv.lic.includes(id);
+const hasLic = (sv, id) => sv.lic.includes(id) || (sv.mode || 'arcade') === 'arcade';
 const avgScore = sv => sv.scores.length ? sv.scores.slice(-5).reduce((a, b) => a + b, 0) / Math.min(5, sv.scores.length) : 0;
 function licReqs(sv, id) {
   const L = LICENSES[id], out = [];
@@ -3165,6 +3165,7 @@ function clearFlight() {
   beacon.visible = false; G = null; setWeather(false); $('mapwrap').hidden = true; mapOpen = false;
 }
 function beginFlight() {
+  WARP = 1; ARC = {};
   const P = G.plan; if (P.ck && !P.resume) { SV.money -= LICENSES[P.ck.lic].fee; persist(); }
   const A = P.A, st = P.route.start;
   let sx = st[0], sz = st[1], sh = P.route.hdg0;
@@ -3418,7 +3419,7 @@ function assistTakeoffLanding(out, tp, ty) {
     const e = toEnd(P.arr, s.p[0], s.p[2]), he = ((P.arr.hdg - at.hdg + 540) % 360) - 180; if (Math.abs(e.lat) < P.arr.rw.W) out.yaw = clamp(he * 0.035 - e.lat * 0.02, -0.45, 0.45);
   }
 }
-function apAvail() { if (FX.on.elec || FX.on.gyro) return false; const s = G.s; return s.air && G.agl > 250 && ['ENROUTE', 'DESCENT', 'FINAL'].includes(G.phase); }
+function apAvail0() { if (FX.on.elec || FX.on.gyro) return false; const s = G.s; return s.air && G.agl > 250 && ['ENROUTE', 'DESCENT', 'FINAL'].includes(G.phase); }
 const NAVAIDS = RG.id === 'nyc' ? [
   { id: 'DPK', name: 'Deer Park', f: '117.7', lat: 40.79177, lon: -73.30368 }, { id: 'JFK', name: 'Kennedy', f: '115.9', lat: 40.6329, lon: -73.7714 },
   { id: 'CCC', name: 'Calverton', f: '117.2', lat: 40.929, lon: -72.795 }, { id: 'HTO', name: 'Hampton', f: '113.6', lat: 40.914, lon: -72.314 },
@@ -3492,7 +3493,7 @@ function apAction(v) {
   updateApPanel();
 }
 function hudAction(v) {
-  if (v === 'cam') cycleCam(); else if (v === 'ap') { apOpen = !apOpen; renderApPanel(); } else if (v === 'map') toggleMap(); else if (v === 'pause') setPause(!paused); else if (v === 'plan') toast('Plan: ' + G.plan.c.from + ' to ' + G.plan.c.to + ' at ' + G.plan.alt.toLocaleString() + ' ft, runway ' + G.plan.dep.name + ' / ' + G.plan.arr.name, 5000);
+  if (v === 'cam') cycleCam(); else if (v === 'ap') { apOpen = !apOpen; renderApPanel(); } else if (v === 'map') toggleMap(); else if (v === 'warp') cycleWarp(); else if (v === 'pause') setPause(!paused); else if (v === 'plan') toast('Plan: ' + G.plan.c.from + ' to ' + G.plan.c.to + ' at ' + G.plan.alt.toLocaleString() + ' ft, runway ' + G.plan.dep.name + ' / ' + G.plan.arr.name, 5000);
   else if (v === 'thr+') ctl.thr = clamp(ctl.thr + 0.1, 0, 1); else if (v === 'thr-') ctl.thr = clamp(ctl.thr - 0.1, 0, 1); else if (v === 'thr0') ctl.thr = 0; else if (v === 'thr1') ctl.thr = 1; else if (v === 'flap+') setFlaps(1); else if (v === 'flap-') setFlaps(-1); else if (v === 'gear') toggleGear(); else if (v === 'lights') toggleLights(); else if (v === 'spoil') toggleSpoil(); else if (v === 'brake') toggleParking(); else if (v === 'radio') radioPress(); else if (v === 'cl') clNext(); else if (v === 'ap') apAction('on');
 }
 function setFlaps(d) { ctl.flapCmd = clamp(ctl.flapCmd + d, 0, 3); renderSide(); }
@@ -3530,7 +3531,7 @@ window.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toL
 /* ================= HUD ================= */
 function buildHUD0() {
   $('hud').innerHTML = `<div id="topbar"><div class="chip" id="tPhase"></div><div id="tRoute"></div><div id="tWind"></div><div class="grow"></div>
-    <button data-act="hud" data-v="cam" title="Camera (C)">Cam</button><button data-act="hud" data-v="ap" title="Autopilot (P)" id="apBtn">AP</button><button data-act="hud" data-v="map" title="Map (M)">Map</button><button data-act="hud" data-v="pause" title="Menu (Esc)">Menu</button></div>
+    <button data-act="hud" data-v="cam" title="Camera (C)">Cam</button><button data-act="hud" data-v="ap" title="Autopilot (P)" id="apBtn">AP</button><button data-act="hud" data-v="warp" id="warpBtn" title="Time speed">1\u00d7</button><button data-act="hud" data-v="map" title="Map (M)">Map</button><button data-act="hud" data-v="pause" title="Menu (Esc)">Menu</button></div>
     <div id="atc"></div>
     <div id="nextHint"><span id="hintTxt"></span><div id="wp"><div id="arrow"></div><span id="wpd"></span></div></div>
     <div id="side"></div>
@@ -3655,6 +3656,14 @@ function genJobsAll(sv) {
     if (!c || c._pm || !c.pay || c.finale || c.type === 'lesson' || c.type === 'check') continue; const tm = (c.type === 'tour' || c.type === 'banner') ? 1.0 : 1.7;
     const A = AC[c.ac], sp = A ? Math.max(90, A.cruise) : 110;
     c.pay = Math.round(c.pay * tm * Math.pow(sp / 110, 0.55) * (A && A.price < 100000 ? 1.4 : 1) / 5) * 5; c._pm = 1;
+  }
+  try { for (const c of extJobs(sv, out)) out.push(c); } catch (e) { console.warn('ext jobs', e); }
+  const arc = isArc();
+  for (const c of out) {
+    if (!c || c.finale || c.type === 'lesson' || c.type === 'check' || !c.pay || c._fin) continue;
+    const A = AC[c.ac]; c._fin = 1; c.pay = r5(c.pay * (arc ? 2.0 : 2.6));
+    if (A && c.type !== 'tour' && c.type !== 'banner') { const hrs = eteMin(A, c.km * 1000) / 60; c.pay = Math.max(c.pay, r5(hourlyFloor(A) * hrs * (arc ? 1 : 1.3))); }
+    if (c.chain && c.chain.job && !c.chain.job._fin) { c.chain.job._fin = 1; c.chain.job.pay = r5(c.chain.job.pay * (arc ? 2.0 : 2.6)); }
   }
   return out;
 }
@@ -3904,7 +3913,7 @@ function shopHTML() { const ap0 = apOf(SV.at), all0 = Object.values(AC).filter(A
 function settingsHTML() {
   const tg = (k, t, d) => `<label class="tg"><input type="checkbox" data-act="set" data-k="${k}" ${SS(k) ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`, sg = (k, t, o) => `<div class="seg"><span>${t}</span>${o.map(x => `<button class="${SS(k) === x[0] ? 'on' : ''}" data-act="setv" data-k="${k}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   const dt = (t, body, open) => `<details class="dt" ${open ? 'open' : ''}><summary>${t}</summary><div>${body}</div></details>`;
-  return dt('Gameplay and assists', tg('stab', 'Flight assist', 'Levels the wings and helps with rotation, steering and the flare. Turn off for +25% pay. Always off in checkrides.') + tg('guide', 'Taxi guidance line', 'Yellow route on the ground and arrow. Turn off for +10% pay.') + tg('hints', 'Procedure hints', 'Next-step prompts and checklist coaching. Turn off for +10% pay.') + tg('autoRud', 'Automatic rudder', 'Coordinates turns for you.') + tg('invert', 'Invert pitch keys', 'Up arrow pulls the nose up.') + tg('compact', 'Compact HUD', 'Shows only the next checklist item and the latest radio call.') + sg('phys', 'Flight physics (ground effect, stalls, gusts, engine torque)', [['real', 'Realistic'], ['arcade', 'Easy']]) + sg('fail', 'Failures (equipment problems in flight)', [['off', 'Off'], ['low', 'Low'], ['med', 'Medium'], ['high', 'High'], ['max', 'Extreme']]), true)
+  return dt('Game mode', modeSegHTML(), true) + dt('Gameplay and assists', tg('stab', 'Flight assist', 'Levels the wings and helps with rotation, steering and the flare. Turn off for +25% pay. Always off in checkrides.') + tg('guide', 'Taxi guidance line', 'Yellow route on the ground and arrow. Turn off for +10% pay.') + tg('hints', 'Procedure hints', 'Next-step prompts and checklist coaching. Turn off for +10% pay.') + tg('autoRud', 'Automatic rudder', 'Coordinates turns for you.') + tg('invert', 'Invert pitch keys', 'Up arrow pulls the nose up.') + tg('compact', 'Compact HUD', 'Shows only the next checklist item and the latest radio call.') + sg('phys', 'Flight physics (ground effect, stalls, gusts, engine torque)', [['real', 'Realistic'], ['arcade', 'Easy']]) + sg('fail', 'Failures (equipment problems in flight)', [['off', 'Off'], ['low', 'Low'], ['med', 'Medium'], ['high', 'High'], ['max', 'Extreme']]), true)
     + dt('Graphics and performance', tg('pixel', 'Low-poly pixel look', 'Renders at low resolution and scales up. Turn off for a sharp image.') + sg('pixH', 'Pixel size', [[900, 'Fine'], [640, 'Normal'], [420, 'Chunky']]) + sg('res', 'Resolution', [[1, 'Full'], [0.8, 'Balanced'], [0.6, 'Low']]) + sg('fps', 'Frame rate', [[60, '60'], [30, '30']]) + tg('saver', 'Power Saver', 'Lower resolution, 30 fps and a shorter draw distance.') + tg('cruiseSave', 'Cruise saver', 'Autopilot in cruise drops to 30 fps and lower resolution. Full quality returns for the landing.') + tg('autoQ', 'Auto quality', 'Lowers resolution when the frame rate drops.') + sg('dist', 'Draw distance', [['short', 'Short'], ['normal', 'Normal'], ['far', 'Far']]) + sg('detail', 'Scenery detail (restart to apply)', [['low', 'Low'], ['normal', 'Normal'], ['high', 'High']]) + tg('trees', 'Trees', 'Turn off for a smoother frame rate.') + tg('lamps', 'Street and building lights at night', 'Turn off for a smoother frame rate.') + sg('fov', 'Field of view', [[50, 'Narrow'], [62, 'Normal'], [78, 'Wide']]))
     + dt('Camera, controls and sound', sg('cam', 'Starting camera', [['free', 'Free'], ['chase', 'Chase'], ['cockpit', 'Cockpit'], ['auto', 'Auto']]) + sg('smooth', 'Control smoothing', [[0.05, 'Snappy'], [0.12, 'Smooth'], [0.24, 'Silky']]) + sg('sens', 'Wheel sensitivity', [[0.7, 'Gentle'], [1, 'Normal'], [1.3, 'Sharp']]) + tg('sfx', 'Touchdown thump and sound', 'Camera jolt and tyre sound on touchdown. Shows your landing rate.'))
     + dt('World', `<div class="seg"><span>Time of day</span>${['real', 'day', 'dusk', 'night'].map(t => `<button class="${(SV.settings.tod || 'real') === t ? 'on' : ''}" data-act="tod" data-v="${t}">${t === 'real' ? 'Real time' : t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>` + `<div class="seg"><span>Region</span>${Object.values(REGIONS).map(r => `<button class="${r.id === RG.id ? 'on' : ''}" data-act="region" data-v="${r.id}">${r.name}</button>`).join('')}</div><small>Switching region reloads the world.</small>` + tg('routeDl', 'Download the route before flight', 'Fetches the map for your route while the flight loads.') + dlHTML())
@@ -4125,7 +4134,7 @@ const APDEF = [
   { name: 'Flight director autopilot', vs: 1, spd: 1, nav: 1, vor: 1, apr: 'any', dh: 150, cfg: 1, land: 0 },
   { name: 'Jet flight management autopilot', vs: 1, spd: 1, nav: 1, vor: 1, apr: 'any', dh: 100, cfg: 1, land: 0 },
   { name: 'Autoland system', vs: 1, spd: 1, nav: 1, vor: 1, apr: 'any', dh: 0, cfg: 1, land: 1 }];
-function apCap(A) { A = A || G.A; const t = APTIER[A.id] == null ? 1 : APTIER[A.id]; return Object.assign({ t }, APDEF[t]); }
+function apCap0(A) { A = A || G.A; const t = APTIER[A.id] == null ? 1 : APTIER[A.id]; return Object.assign({ t }, APDEF[t]); }
 function apLim(A) { const i = A.id; return i === 'swift' ? [1600, 2000] : i === 'gooney' ? [1000, 1300] : i === 'kestrel' || i === 'sovereign' ? [2200, 2600] : i === 'atlas' ? [1800, 2400] : i === 'heron' || i === 'regent' ? [1400, 1700] : i === 'voyager' || i === 'meridian' ? [1000, 1200] : [750, 1000]; }
 function apDiscAgl() { return G.ap.appr ? -1e9 : 250; }
 function arrGeo(s) {
@@ -5018,7 +5027,7 @@ function finishFlight(crash) {
   else if (!crash) {
     const bonus = assistBonus(G.set) * repMul(); pay = G.c.pay ? Math.round(G.c.pay * (0.5 + 0.5 * sc.total / 100) * bonus) : 0;
     if (G.c.type === 'lesson') { if (sc.total >= 60 && !G.autoLand) { SV.lessons++; extra = '<div class="award">Lesson passed</div>'; } else extra = '<div class="award bad">Lesson not passed. A score of 60 is needed.</div>'; }
-    if (G.autoLand) { pay = Math.round(pay * 0.6); note2 += '<div class="award bad">The autopilot flew and landed the airplane while you were away. Pay reduced 40%.</div>'; }
+    if (G.autoLand) { const kk = isArc() ? 0.9 : 0.6; pay = Math.round(pay * kk); note2 += '<div class="award bad">The autopilot flew and landed the airplane while you were away. Pay reduced ' + Math.round((1 - kk) * 100) + '%.</div>'; }
     if (G.c.limitMin) { const on = s.time <= G.c.limitMin * 60; pay = Math.round(pay * (on ? 1.5 : 0.6)); note2 += on ? '<div class="award">Delivered on time, bonus +50%</div>' : '<div class="award bad">Missed the ' + G.c.limitMin + ' minute deadline, pay cut 40%</div>'; }
     if ((G.c.type === 'charter' || G.c.type === 'art') && !G.autoLand && L.tdVs != null && Math.abs(L.tdVs) > 300) { pay = Math.round(pay * 0.5); note2 += '<div class="award bad">The passengers felt that landing. Pay halved.</div>'; }
   }
@@ -5126,11 +5135,15 @@ function frame(ts) {
   if (frame.hiOn) updateLights(dt, ts / 1000); if (G && G.s && G.plan && G.plan.arr && mode === 'fly') updatePapi(G.s, G.plan.arr, G.plan.ap1); const nb = $('nearby'); if (nb && mode === 'menu') nb.textContent = nearbyTraffic(camera.position.x, camera.position.z, 30000) + ' flying nearby';
   if (mode === 'fly' && G && !paused) {
     const t = G.s.time; const gk = G.wind.gk || 1, gust = 1 + gk * (0.12 * Math.sin(t * 0.7) + 0.08 * Math.sin(t * 1.9 + 1) + (G.wind.gk ? 0.06 * Math.sin(t * 4.7 + 2) : 0)), wv = windVec(G.wind); G.windV = [wv[0] * gust, 0, wv[2] * gust];
-    G.at = attitude(G.s); const c = readControls(dt);
-    let n = Math.round(dt * 120); n = clamp(n, 1, 6); const sdt = dt / n;
-    for (let i = 0; i < n; i++) step(G.s, c, sdt, { wind: G.windV, rhoK: G.wind.rhoK });
-    if (G.ap.on && G.ap.direct && ts - (frame.dr || 0) > 1000) { frame.dr = ts; G.ap.hdg = bearingDeg({ x: G.s.p[0], z: G.s.p[2] }, G.wpNext ? { x: G.wpNext.xz[0], z: G.wpNext.xz[1] } : G.plan.ap1); }
-    procUpdate(dt); recTick(dt); try { audioTick(dt); trafficTick(dt); } catch (e) { } placeModel(); if (((frame.hn = (frame.hn || 0) + 1) & 1) === 0) updateHUD(); updateCamera(dt); if (mapOpen && (frame.hn % 3) === 0) drawMap();
+    const Wn = warpEff();
+    for (let wi = 0; wi < Wn; wi++) {
+      G.at = attitude(G.s); const c = readControls(dt);
+      let n = Math.round(dt * 120); n = clamp(n, 1, 6); const sdt = dt / n;
+      for (let i = 0; i < n; i++) step(G.s, c, sdt, { wind: G.windV, rhoK: G.wind.rhoK });
+      if (G.ap.on && G.ap.direct && (wi > 0 || ts - (frame.dr || 0) > 1000)) { frame.dr = ts; G.ap.hdg = bearingDeg({ x: G.s.p[0], z: G.s.p[2] }, G.wpNext ? { x: G.wpNext.xz[0], z: G.wpNext.xz[1] } : G.plan.ap1); }
+      if (wi < Wn - 1) { procUpdate(dt); if (G.s.crashed) break; }
+    }
+    procUpdate(dt); recTick(dt); try { arcadeTick(dt); } catch (e) { console.warn('arcade', e); } try { audioTick(dt); trafficTick(dt); } catch (e) { } placeModel(); if (((frame.hn = (frame.hn || 0) + 1) & 1) === 0) updateHUD(); updateCamera(dt); if (mapOpen && (frame.hn % 3) === 0) drawMap();
     if (G.s.crashed && mode === 'fly') finishFlight(G.s.crashed); else if (ts - (frame.sv || 0) > 3000) { frame.sv = ts; saveFlight(); }
   } else if (mode === 'fly' && G) { placeModel(); updateCamera(0); }
   else if (mode === 'replay' && G) { replayStep(dt); }
@@ -5174,7 +5187,132 @@ function startScreen() {
     d.querySelector('#smCareer').onclick = () => go(() => { setTab('dispatch'); });
   });
 }
-async function startGame(){ try { await boot(); applySettings(); $('pillAp').textContent = SV.at; $('pillName').textContent = apOf(SV.at).name; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); hideLoader(); await startScreen(); } catch (e) { document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:8px;top:8px;right:8px;z-index:99;background:#300;color:#fdd;padding:10px;white-space:pre-wrap">' + (e && e.stack || e) + '</pre>'); console.error(e); } }
+var WARP = 1, ARC = {};
+const isArc = () => (SV.mode || 'arcade') === 'arcade';
+const hourlyFloor = A => Math.max(6000 + 0.04 * Math.min(A.price || 30000, 2.5e6), A.license === 'jet' ? 35000 : A.license === 'turboprop' ? 14000 : 0);
+function apCap(A) { const c = apCap0(A); if (!isArc() || c.t >= 3 || c.land) return c; return Object.assign({}, APDEF[3], { t: 3 }); }
+function apAvail() { return apAvail0() || !!(isArc() && G && G.s && G.s.air && G.agl > 150 && G.phase === 'CLIMB' && !(FX.on.elec || FX.on.gyro)); }
+function warpBase() { if (!G || !G.s || !G.ap || !G.plan || mode !== 'fly' || paused) return false; if (!G.ap.on || G.ap.appr || G.phase !== 'ENROUTE' || !G.s.air || G.agl < 300 || G.s.crashed) return false; for (const k in FX.on) if (FX.on[k]) return false; return true; }
+function warpMargin(W) { return (G.dDesc || 20000) + 3500 * W + 6000; }
+function warpEff() {
+  if (WARP <= 1) return 1; if (!warpBase()) { WARP = 1; updateWarpBtn(); return 1; }
+  const d1 = Math.hypot(G.s.p[0] - G.plan.ap1.x, G.s.p[2] - G.plan.ap1.z); let W = WARP; const wl = G.wps && G.wps.some(q => !q.hit);
+  while (W > 1 && !wl && d1 < warpMargin(W)) W >>= 1;
+  if (W <= 1 && !wl) { WARP = 1; updateWarpBtn(); toast('Back to normal speed for the arrival', 3000); }
+  return Math.max(1, W);
+}
+function updateWarpBtn() { const b = $('warpBtn'); if (b) { b.textContent = WARP + '×'; b.classList.toggle('on', WARP > 1); b.style.opacity = warpBase() || WARP > 1 ? 1 : 0.55; } }
+function cycleWarp() {
+  if (!G) return; if (!warpBase()) { toast('Speed-up needs the autopilot on in cruise, away from the airport.', 3200); return; }
+  const o = [1, 2, 4, 8]; WARP = o[(o.indexOf(WARP) + 1) % 4]; updateWarpBtn(); toast(WARP > 1 ? 'Time speed ' + WARP + '×' : 'Normal speed', 1800);
+}
+function arcadeTick(dt) {
+  if (!G || !G.s || !G.plan) return; const A = G.A, s = G.s, ap = G.ap, ph = G.phase; ARC.f = (ARC.f || 0) + 1;
+  if (ARC.f % 20 === 0) updateWarpBtn();
+  if (!isArc()) return;
+  if (ph === 'COLD' && G.cl && !ARC.cs) { ARC.cs = 1; ctl.thr = 0; for (let i = 0; i < 5; i++) clNext(); }
+  if (ph === 'CLR' && !ARC.r1) { ARC.r1 = 1; radioPress(); }
+  if (ph === 'HOLD' && !ARC.r2) { ARC.r2 = 1; ctl.flapCmd = A.takeoffFlaps; G.lights = true; renderSide(); radioPress(); }
+  const altFt = s.p[1] / FT, cr = G.plan.alt;
+  if ((ph === 'ENROUTE' || (ph === 'CLIMB' && s.air && G.agl > 150)) && !ARC.off) {
+    if (!ap.on && apAvail() && !ARC.eng) {
+      apAction('on'); if (ap.on) { ARC.eng = 1; apAction('dest'); ap.alt = cr; ap.spdOn = true; ap.spd = Math.round((A.vy + 8) / 5) * 5; toast('Arcade: autopilot is flying. Tap AP to take over.', 4500); }
+    } else if (ARC.eng && !ap.on && !ap.appr && ARC.f % 30 === 0) { ARC.off = 1; }
+    if (ap.on && ARC.eng) {
+      if (G.ias > A.vy - 5 && ctl.flapCmd > 0 && G.agl > 200) { ctl.flapCmd = 0; renderSide(); }
+      if (A.retract && ctl.gearCmd !== 0 && G.agl > 100) { ctl.gearCmd = 0; renderSide(); }
+      const nearCr = Math.abs(altFt - cr) < 400 || altFt > cr - 400; const want = nearCr ? Math.min(320, Math.round(A.cruise * 0.9 / 5) * 5) : Math.round((A.vy + 8) / 5) * 5;
+      if (!ARC.vec) { if (ap.spd !== want && !ap.appr) ap.spd = want; if (ap.alt !== cr && !ap.appr) ap.alt = cr; }
+      if (WARP === 1 && !ARC.w && nearCr && warpBase() && ARC.f % 30 === 0) { const d1 = Math.hypot(s.p[0] - G.plan.ap1.x, s.p[2] - G.plan.ap1.z); if (d1 > warpMargin(4) + 15000) { ARC.w = 1; WARP = 4; updateWarpBtn(); toast('Time speed 4× on autopilot. Tap the button to change it.', 4500); } }
+    }
+  }
+  if ((ph === 'ENROUTE' || ph === 'DESCENT' || ph === 'FINAL') && ap.on && ARC.eng && !ap.appr && !ARC.apr && !ARC.off && s.air && !(G.wps && G.wps.some(q => !q.hit))) {
+    const g = arrGeo(s), el = apOf(G.plan.c.to).elev, gs = Math.max(30, Math.hypot(s.v[0], s.v[2])), fixD = A.light ? 13000 : 20000, F = endPt(g.arr, -fixD, 0), dF = Math.hypot(s.p[0] - F[0], s.p[2] - F[1]);
+    const tod = Math.max(0, altFt - (el + 3000)) / 1800 * 60 * gs;
+    if (ARC.vec || Math.hypot(s.p[0] - G.plan.ap1.x, s.p[2] - G.plan.ap1.z) < (G.dDesc || 17000) + 26000 + tod) {
+      ARC.vec = 1; ap.direct = false; ap.vorOn = false; ap.hdg = bearingDeg({ x: s.p[0], z: s.p[2] }, { x: F[0], z: F[1] }); ap.alt = Math.max(el + 3000, 500); ap.spdOn = true; ap.spd = Math.min(ap.spd, Math.round((A.vref + 45) / 5) * 5);
+      if (dF < 3500 || (g.dist > fixD * 0.7 && Math.abs(g.cross) < 2200)) { if (aprGate().ok) { ARC.apr = 1; apAction('appr'); } }
+    }
+  }
+}
+function modeSegHTML() {
+  const m = SV.mode || 'arcade', b = (k, t, d) => `<button class="${m === k ? 'on' : ''}" data-mode="${k}"><b>${t}</b><small>${d}</small></button>`;
+  return `<div class="mdseg">${b('arcade', 'Arcade', 'Auto start, autopilot flies to final, you land')}${b('real', 'True to life', 'Cold start, hand flying, more pay')}</div>`;
+}
+function setMode(m) {
+  SV.mode = m; if (m === 'arcade' && !SV.lic.includes('private')) { SV.lic.push('private'); }
+  persist(); document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  const sd = document.getElementById('sm2desc'); if (sd) sd.textContent = m === 'arcade' ? 'Takes off, flies the route and the approach for you. You land it. Jobs pay well and you can leave it running.' : 'Cold and dark start, you fly everything. Jobs pay 30% more than Arcade.';
+  if (typeof tab !== 'undefined' && tab === 'settings') renderMenu();
+}
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-mode]'); if (!b) return; e.stopPropagation(); e.preventDefault(); setMode(b.dataset.mode); }, true);
+function extJobs(sv, base) {
+  const res = [], from = apOf(sv.at), rng = mulberry(((sv.seed || 1) * 104729) ^ hsh(sv.at) ^ ((sv.flights || 0) * 131) ^ (Math.floor(Date.now() / 600000) * 29));
+  const own = Object.values(AC).filter(A => sv.owned.includes(A.id) && (A.license === 'student' || hasLic(sv, A.license)) && !coBusy(A.id) && A.payloadMax >= 150 && A.cruise >= 95 && apLen(from) >= A.minRw * 0.9).sort(() => rng() - 0.5).slice(0, 3);
+  let idn = 0;
+  for (const A of own) {
+    const burn = A.ffMax * 0.72, rangeM = (A.fuelCap - burn * 1500 - 6) / (burn * 1.25 * 1.12) * A.cruise * KT * 0.93, ok = AIRPORTS.filter(o => apLen(o) >= A.minRw * 0.9);
+    for (const H of [2.1, 2.7 + Math.max(0, (A.cruise - 105) / 110)]) {
+      const Dt = Math.min(A.cruise * KT * 3600 * H * 0.86, rangeM); if (Dt < A.cruise * KT * 3600 * 1.9 * 0.86 * 0.9) continue;
+      let best = null;
+      for (let t = 0; t < 500 && !best; t++) {
+        const nwp = 1 + Math.floor(rng() * 3); let used = 0, prev = from; const pts = [], seenIds = new Set([from.id]);
+        for (let i = 0; i < nwp; i++) {
+          const tg = (Dt - used) / (nwp + 1 - i) * (0.7 + 0.6 * rng()), c = ok.filter(o => !seenIds.has(o.id) && Math.hypot(o.x - prev.x, o.z - prev.z) > tg * 0.6 && Math.hypot(o.x - prev.x, o.z - prev.z) < tg * 1.4); if (!c.length) { pts.length = 0; break; }
+          const o = c[Math.floor(rng() * c.length)]; used += Math.hypot(o.x - prev.x, o.z - prev.z); prev = o; pts.push(o); seenIds.add(o.id);
+        }
+        if (!pts.length) continue; const rem = Dt - used; if (rem < 25 * 1852) continue;
+        const fin = ok.filter(o => !seenIds.has(o.id) && Math.hypot(o.x - prev.x, o.z - prev.z) > rem * 0.9 && Math.hypot(o.x - prev.x, o.z - prev.z) < rem * 1.1); if (!fin.length) continue;
+        best = { pts, to: fin[Math.floor(rng() * fin.length)] };
+      }
+      if (!best) continue;
+      const to = best.to, wps = best.pts.map(o => ({ n: o.id + ' ' + (o.city || ''), x: o.x, z: o.z })), toXZ = [from.x, from.z], km = pathLen([toXZ].concat(wps.map(p => [p.x, p.z]), [[to.x, to.z]])) / 1000, nmd = km / 1.852, rn = wps.length + 1;
+      const type = rng() < 0.5 ? 'pax' : 'cargo'; let payload, label, sub, payFrac;
+      if (type === 'pax') { const seats = seatsOf(A), n = Math.max(1, Math.min(seats, Math.ceil(seats * (0.4 + 0.6 * rng())))); payload = n * 90; payFrac = payload / A.payloadMax; label = SUB.pax[Math.floor(rng() * SUB.pax.length)]; sub = label + ' · ' + n + ' passenger' + (n > 1 ? 's' : ''); }
+      else { payload = Math.max(20, Math.round(A.payloadMax * (0.5 + 0.5 * rng()) / 10) * 10); payFrac = payload / A.payloadMax; label = SUB.cargo[Math.floor(rng() * SUB.cargo.length)]; sub = label + ' · ' + fmtKg(payload); }
+      if (payload > A.payloadMax) continue;
+      const rate = RATE[A.id] || 20, pay = r5(((100 + 6 * rate) + nmd * rate) * (0.55 + 0.45 * payFrac) * 1.2 * (1 + 0.12 * (rn - 1)));
+      const c = { id: 'x' + sv.flights + '_' + A.id + '_' + (idn++), type, label: 'Grand tour to ' + (to.city || to.id), from: from.id, to: to.id, ac: A.id, payload, pay, km, wx: 'vfr', req: REQ_OF(type), acReq: A.license, tooShort: apLen(from) < A.minRw || apLen(to) < A.minRw, fuel: fuelFor(A, km * 1000 * 1.12), limitMin: 0, sub: sub + ' · ' + rn + ' legs', rn, wps, alt: [-1000, 60000], _ext: 1 };
+      c.cat = catOf(c); c.desc = DESC.route[Math.floor(rng() * DESC.route.length)]; if (!jobFeasible(c)) continue; res.push(c);
+    }
+  }
+  return res;
+}
+function startScreen() {
+  return new Promise(res => {
+    const o = peekSaved(), old = document.getElementById('startMenu'); if (old) old.remove();
+    const d = document.createElement('div'); d.id = 'startMenu';
+    const ago = o ? Math.max(1, Math.round((Date.now() - o.ts) / 60000)) : 0, agoT = ago < 60 ? ago + ' min ago' : Math.round(ago / 60) + ' h ago', m = SV.mode || 'arcade', rank = PRANKS[xpRank(SV.xp || 0)][1];
+    const bonus = ARC.bonus ? `<div class="sm2bonus">Welcome back bonus: +$12,000</div>` : '';
+    d.innerHTML = `<div class="sm2"><div class="sm2logo"><svg viewBox="0 0 120 40" width="64" height="22"><path d="M4 30 C30 6 70 4 108 14" fill="none" stroke="#5db8ff" stroke-width="3" stroke-linecap="round"/><path d="M100 6 L116 15 L100 22 L103 15 Z" fill="#eaf1fb"/></svg><div><div class="sm2k">CASCADE</div><div class="sm2t">DISPATCH</div></div></div>
+      <div class="sm2stats"><div><b>${money(SV.money)}</b><span>Cash</span></div><div><b>${rank}</b><span>Rank</span></div><div><b>${SV.flights || 0}</b><span>Flights</span></div><div><b>${SV.owned.length}</b><span>Planes</span></div></div>${bonus}
+      <button id="smCareer" class="sm2go"><b>Start career</b><small>Pick a job and fly</small></button>
+      <div class="sm2lbl">GAME MODE</div>${modeSegHTML()}<div id="sm2desc" class="sm2desc">${m === 'arcade' ? 'Takes off, flies the route and the approach for you. You land it. Jobs pay well and you can leave it running.' : 'Cold and dark start, you fly everything. Jobs pay 30% more than Arcade.'}</div>
+      <div class="sm2row"><button id="smResume" ${o ? '' : 'disabled'}><b>Resume</b><small>${o ? o.c.from + ' to ' + o.c.to + ', ' + agoT : 'No saved flight'}</small></button><button id="smFree"><b>Free flight</b><small>${hasLic(SV, 'private') ? 'Fly anywhere' : 'Private licence'}</small></button><button id="smSet"><b>Settings</b><small>Controls, graphics</small></button></div></div>`;
+    document.body.appendChild(d);
+    const go = f => { d.remove(); res(); f && f(); };
+    d.querySelector('#smResume').onclick = () => { if (!o) return; d.remove(); maybeResume().then(ok => { if (!ok) hideLoader(); res(); }); };
+    d.querySelector('#smFree').onclick = () => go(() => { setTab('free'); });
+    d.querySelector('#smSet').onclick = () => go(() => { setTab('settings'); });
+    d.querySelector('#smCareer').onclick = () => go(() => { setTab('dispatch'); });
+  });
+}
+document.head.insertAdjacentHTML('beforeend', `<style>
+#startMenu{position:fixed;inset:0;z-index:998;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 55% at 50% 0%,#1b3a68 0%,#0b1630 45%,#050912 100%);font-family:system-ui,-apple-system,sans-serif;color:#e8eef7;padding:0 14px max(18px,env(safe-area-inset-bottom))}
+.sm2{width:min(400px,100%);max-height:100%;overflow:auto}
+.sm2logo{display:flex;align-items:center;gap:12px;margin:0 0 14px}.sm2k{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.42em;color:#f5a623}.sm2t{font-size:30px;font-weight:800;letter-spacing:.04em;line-height:1}
+.sm2stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.sm2stats div{background:rgba(16,26,43,.85);border:1px solid #243650;border-radius:10px;padding:8px 6px;text-align:center}.sm2stats b{display:block;font-size:14px;color:#f5a623;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sm2stats span{font-size:10.5px;color:#8fa3bf;letter-spacing:.08em;text-transform:uppercase}
+.sm2bonus{background:#173a24;border:1px solid #2e7d4a;color:#b8f0c8;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin-bottom:10px;text-align:center}
+.sm2go{display:block;width:100%;min-height:62px;text-align:left;border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,#ffb53a,#f08a1c);color:#1a1205;box-shadow:0 6px 18px rgba(240,138,28,.35);margin-bottom:14px}.sm2go b{display:block;font-size:20px}.sm2go small{font-size:13px;opacity:.8}
+.sm2lbl{font:600 10.5px ui-monospace,Menlo,monospace;letter-spacing:.3em;color:#8fa3bf;margin:2px 2px 6px}
+.mdseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdseg button{text-align:left;border-radius:12px;border:1.5px solid #2a3a52;background:#101a2b;color:#e8eef7;padding:11px 12px;min-height:66px}.mdseg button b{display:block;font-size:16px}.mdseg button small{display:block;font-size:11.5px;color:#9fb0c8;margin-top:3px;line-height:1.25}.mdseg button.on{border-color:#f5a623;background:#2a2110}.mdseg button.on b{color:#f5a623}
+.sm2desc{font-size:12.5px;color:#9fb0c8;margin:7px 2px 14px;line-height:1.35}
+.sm2row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.sm2row button{text-align:left;border-radius:12px;border:1px solid #2a3a52;background:#101a2b;color:#e8eef7;padding:11px 10px;min-height:58px}.sm2row button b{display:block;font-size:14.5px}.sm2row button small{display:block;font-size:11px;color:#9fb0c8;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sm2row button:disabled{opacity:.4}
+button[data-act="hud"]{min-height:36px;min-width:36px}#topbar button[data-act="hud"]{min-height:34px;min-width:0;padding:4px 7px}
+#topbar .chip{flex-shrink:1;min-width:0;max-width:112px;overflow:hidden;text-overflow:ellipsis}.sm2go small{color:#4a2a05;opacity:1}
+#warpBtn.on{background:var(--ok,#3ddc84);color:#06210f}
+</style>`);
+async function startGame(){ try { await boot(); applySettings(); if (!SV.g63) { SV.g63 = 1; if (SV.flights > 0) { SV.money += 12000; ARC.bonus = true; } persist(); } $('pillAp').textContent = SV.at; $('pillName').textContent = apOf(SV.at).name; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); hideLoader(); await startScreen(); } catch (e) { document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:8px;top:8px;right:8px;z-index:99;background:#300;color:#fdd;padding:10px;white-space:pre-wrap">' + (e && e.stack || e) + '</pre>'); console.error(e); } }
 if (window.THREE) startGame(); else document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#e8eef7;font:16px sans-serif;text-align:center;padding:20px">The 3D engine could not load. Check your connection and reload.</div>');
 
 </script>

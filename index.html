@@ -636,6 +636,8 @@ function initWorld0() {
   AIRPORTS.byId = id => AIRPORTS.find(a => a.id === id);
 }
 initWorld();
+{ const EL = { KIJD: 75, KOXC: 221, KHVN: 4, K1B1: 60, KHFD: 6, KVAY: 16 };
+  for (const ap of AIRPORTS) if (!(ap.elevM > 0.5)) { let h = EL[ap.id]; if (h === undefined) { try { h = rawH(ap.x, ap.z); } catch (e) { h = 0; } } ap.elevM = Math.max(3, h || 0); } }
 for (const ap of AIRPORTS) if (ap.osm && ap.osm.turf) { ap.turf = true; for (const rw of ap.rw) rw.turf = true; }
 
 const rwTw = rw => (rw.twl !== undefined ? rw.twl : rw.tw - rw.lat);
@@ -737,7 +739,7 @@ function groundH(x, z) {
   return h;
 }
 const surfH = (x, z) => Math.max(0, groundH(x, z));
-const isWater = (x, z) => groundH(x, z) <= 0.4;
+const isWater = (x, z) => groundH(x, z) <= 0.4 && !apNear(x, z).some(ap => Math.hypot(x - ap.x, z - ap.z) < ap.flatR + 50);
 
 /* ---------- aircraft ---------- */
 const AC = {
